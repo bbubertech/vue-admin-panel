@@ -1,0 +1,61 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/ibm-plex-sans';
+
+@theme {
+  --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --color-paper: #f4f6f7;
+  --color-surface: #ffffff;
+  --color-ink: #16202a;
+  --color-muted: #5a6875;
+  --color-rule: #d9e0e5;
+  --color-pine: #1e5a47;
+  --color-pine-dark: #164536;
+  --color-pine-soft: #e3eeea;
+  --color-amber: #d99a1e;
+  --color-brick: #b23a26;
+  --color-brick-soft: #f6e4e0;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.75rem;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    font-size: var(--text-base);
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-amber);
+    outline-offset: 2px;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
