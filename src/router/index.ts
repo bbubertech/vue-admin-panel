@@ -1,14 +1,60 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuth } from '@/lib/auth'
+
+declare module 'vue-router' {
+  interface RouteMeta {
+    guest?: boolean
+    public?: boolean
+  }
+}
 
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', redirect: '/styleguide' },
-    { path: '/styleguide', name: 'styleguide', component: () => import('@/views/StyleGuide.vue') },
+    {
+      path: '/login',
+      name: 'login',
+      component: () => import('@/views/auth/LoginView.vue'),
+      meta: { guest: true },
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: () => import('@/views/auth/RegisterView.vue'),
+      meta: { guest: true },
+    },
+    { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
+    {
+      path: '/styleguide',
+      name: 'styleguide',
+      component: () => import('@/views/StyleGuide.vue'),
+      meta: { public: true },
+    },
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFound.vue'),
+      meta: { public: true },
     },
   ],
+})
+
+router.beforeEach(async (to) => {
+  const auth = useAuth()
+
+  if (to.meta.public) return true
+
+  if (to.meta.guest) {
+    return auth.isAuthenticated.value ? { name: 'home' } : true
+  }
+
+  if (!auth.isAuthenticated.value) {
+    return { name: 'login', query: to.fullPath !== '/' ? { redirect: to.fullPath } : {} }
+  }
+
+  if (!auth.state.user && !(await auth.loadUser())) {
+    return { name: 'login' }
+  }
+
+  return true
 })

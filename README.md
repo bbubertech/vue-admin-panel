@@ -26,6 +26,18 @@ npm install
 npm run dev
 ```
 
+Without `VITE_API_URL` the panel runs against a mock of the API inside the browser
+(Mock Service Worker), so it works on its own. Sign in with `owner@demo.test` /
+`password`. To use the real backend:
+
+```bash
+VITE_API_URL=http://localhost:8080/api/v1 npm run dev
+```
+
+All requests go through `src/lib/api.ts`: it adds the token, retries once after
+refreshing an expired token (concurrent requests share one refresh), and turns error
+responses into an `ApiError` with per-field messages for forms.
+
 ## Scripts
 
 | Command | What it does |
@@ -39,7 +51,7 @@ npm run dev
 ## Roadmap
 
 - [x] Project setup, design tokens, CI
-- [ ] API client and authentication
+- [x] API client and authentication
 - [ ] App shell and dashboard
 - [ ] Data tables with filters
 - [ ] Forms, users and plan page
