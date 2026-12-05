@@ -52,7 +52,7 @@ responses into an `ApiError` with per-field messages for forms.
 
 - [x] Project setup, design tokens, CI
 - [x] API client and authentication
-- [ ] App shell and dashboard
+- [x] App shell and dashboard
 - [ ] Data tables with filters
 - [ ] Forms, users and plan page
 - [ ] Bulk import and export

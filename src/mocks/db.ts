@@ -58,6 +58,39 @@ function makeCustomers(count: number): MockCustomer[] {
   })
 }
 
+export interface MockAudit {
+  id: number
+  event: 'created' | 'updated' | 'deleted'
+  subject: { type: 'customer' | 'user' | 'role'; id: number }
+  user: { id: number; name: string; email: string } | null
+  old_values: Record<string, unknown> | null
+  new_values: Record<string, unknown> | null
+  ip_address: string | null
+  created_at: string
+}
+
+const actor = { id: 1, name: 'Selin Demir', email: 'owner@demo.test' }
+
+function seedAudit(customers: MockCustomer[]): MockAudit[] {
+  const now = Date.now()
+  const entries: MockAudit[] = []
+  customers.slice(-14).forEach((customer, i) => {
+    const at = new Date(now - (i * 97 + 12) * 60_000).toISOString()
+    const updated = i % 3 === 0
+    entries.push({
+      id: 100 - i,
+      event: updated ? 'updated' : 'created',
+      subject: { type: 'customer', id: customer.id },
+      user: actor,
+      old_values: updated ? { phone: null } : null,
+      new_values: updated ? { phone: customer.phone } : { name: customer.name },
+      ip_address: '88.247.10.4',
+      created_at: at,
+    })
+  })
+  return entries
+}
+
 export const db = {
   user: {
     id: 1,
@@ -73,6 +106,33 @@ export const db = {
     tenant: { id: 1, name: 'Demo Company', slug: 'demo-company' },
   },
   customers: makeCustomers(64),
+  audit: [] as MockAudit[],
+  plan: {
+    slug: 'growth',
+    name: 'Growth',
+    price_cents: 4900,
+    currency: 'USD',
+  },
+  limits: {
+    customers: { enabled: true, limit: 5000 },
+    users: { enabled: true, limit: 15 },
+    audit_log: { enabled: true, limit: null },
+    bulk_import: { enabled: true, limit: null },
+    webhooks: { enabled: true, limit: 3 },
+  } as Record<string, { enabled: boolean; limit: number | null }>,
+  userCount: 6,
+}
+
+db.audit = seedAudit(db.customers)
+
+export function audit(entry: Omit<MockAudit, 'id' | 'created_at' | 'user' | 'ip_address'>): void {
+  db.audit.unshift({
+    ...entry,
+    id: nextId(db.audit),
+    user: actor,
+    ip_address: '127.0.0.1',
+    created_at: new Date().toISOString(),
+  })
 }
 
 export function nextId(rows: { id: number }[]): number {

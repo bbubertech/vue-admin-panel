@@ -66,4 +66,46 @@ export const authHandlers: HttpHandler[] = [
   }),
 ]
 
-export const handlers: HttpHandler[] = [...authHandlers]
+function guard(request: Request) {
+  return authorized(request) ? null : unauthorized()
+}
+
+function paginate<T>(rows: T[], url: URL) {
+  const perPage = Math.min(Math.max(Number(url.searchParams.get('per_page') ?? 25), 1), 100)
+  const total = rows.length
+  const lastPage = Math.max(1, Math.ceil(total / perPage))
+  const page = Math.min(Math.max(Number(url.searchParams.get('page') ?? 1), 1), lastPage)
+  return {
+    data: rows.slice((page - 1) * perPage, page * perPage),
+    meta: { current_page: page, last_page: lastPage, per_page: perPage, total },
+  }
+}
+
+export const overviewHandlers: HttpHandler[] = [
+  http.get(`${API}/billing/plan`, ({ request }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const used: Record<string, number> = {
+      customers: db.customers.length,
+      users: db.userCount,
+    }
+    const features = Object.fromEntries(
+      Object.entries(db.limits).map(([key, f]) => [key, { ...f, used: used[key] ?? null }]),
+    )
+    return HttpResponse.json({ data: { plan: db.plan, features } })
+  }),
+
+  http.get(`${API}/audit-logs`, ({ request }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const url = new URL(request.url)
+    const event = url.searchParams.get('event')
+    const type = url.searchParams.get('subject_type')
+    const rows = db.audit.filter(
+      (row) => (!event || row.event === event) && (!type || row.subject.type === type),
+    )
+    return HttpResponse.json(paginate(rows, url))
+  }),
+]
+
+export const handlers: HttpHandler[] = [...authHandlers, ...overviewHandlers]

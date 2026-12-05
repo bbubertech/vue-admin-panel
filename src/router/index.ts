@@ -23,7 +23,17 @@ export const router = createRouter({
       component: () => import('@/views/auth/RegisterView.vue'),
       meta: { guest: true },
     },
-    { path: '/', name: 'home', component: () => import('@/views/HomeView.vue') },
+    {
+      path: '/',
+      component: () => import('@/layouts/AppShell.vue'),
+      children: [
+        {
+          path: '',
+          name: 'home',
+          component: () => import('@/views/dashboard/DashboardView.vue'),
+        },
+      ],
+    },
     {
       path: '/styleguide',
       name: 'styleguide',
