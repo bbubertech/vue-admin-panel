@@ -5,4 +5,9 @@ export interface NavItem {
   permission?: string
 }
 
-export const navItems: NavItem[] = [{ label: 'Overview', to: '/', icon: 'home' }]
+export const navItems: NavItem[] = [
+  { label: 'Overview', to: '/', icon: 'home' },
+  { label: 'Customers', to: '/customers', icon: 'customers', permission: 'customers.view' },
+  { label: 'Team', to: '/team', icon: 'users', permission: 'users.view' },
+  { label: 'Audit log', to: '/audit-log', icon: 'audit', permission: 'audit.view' },
+]

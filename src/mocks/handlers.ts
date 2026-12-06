@@ -87,7 +87,7 @@ export const overviewHandlers: HttpHandler[] = [
     if (denied) return denied
     const used: Record<string, number> = {
       customers: db.customers.length,
-      users: db.userCount,
+      users: db.users.length,
     }
     const features = Object.fromEntries(
       Object.entries(db.limits).map(([key, f]) => [key, { ...f, used: used[key] ?? null }]),
@@ -108,4 +108,41 @@ export const overviewHandlers: HttpHandler[] = [
   }),
 ]
 
-export const handlers: HttpHandler[] = [...authHandlers, ...overviewHandlers]
+export const listHandlers: HttpHandler[] = [
+  http.get(`${API}/customers`, ({ request }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const url = new URL(request.url)
+    const search = (url.searchParams.get('search') ?? '').toLocaleLowerCase('tr')
+    let rows = db.customers.filter((c) =>
+      [c.name, c.email, c.company].some((v) => v?.toLocaleLowerCase('tr').includes(search)),
+    )
+    rows =
+      url.searchParams.get('sort') === 'name'
+        ? [...rows].sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+        : [...rows].sort((a, b) => b.id - a.id)
+    return HttpResponse.json(paginate(rows, url))
+  }),
+
+  http.get(`${API}/users`, ({ request }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const url = new URL(request.url)
+    const roleId = Number(url.searchParams.get('role_id') ?? 0)
+    const search = (url.searchParams.get('search') ?? '').toLocaleLowerCase('tr')
+    const rows = db.users
+      .filter((u) => !roleId || u.role_id === roleId)
+      .filter((u) => [u.name, u.email].some((v) => v.toLocaleLowerCase('tr').includes(search)))
+      .sort((a, b) => a.name.localeCompare(b.name, 'tr'))
+      .map(({ role_id, ...u }) => ({ ...u, role: db.roles.find((r) => r.id === role_id) }))
+    return HttpResponse.json(paginate(rows, url))
+  }),
+
+  http.get(`${API}/roles`, ({ request }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    return HttpResponse.json({ data: db.roles })
+  }),
+]
+
+export const handlers: HttpHandler[] = [...authHandlers, ...overviewHandlers, ...listHandlers]

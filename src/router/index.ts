@@ -32,6 +32,17 @@ export const router = createRouter({
           name: 'home',
           component: () => import('@/views/dashboard/DashboardView.vue'),
         },
+        {
+          path: 'customers',
+          name: 'customers',
+          component: () => import('@/views/customers/CustomersView.vue'),
+        },
+        { path: 'team', name: 'team', component: () => import('@/views/users/UsersView.vue') },
+        {
+          path: 'audit-log',
+          name: 'audit-log',
+          component: () => import('@/views/audit/AuditLogView.vue'),
+        },
       ],
     },
     {

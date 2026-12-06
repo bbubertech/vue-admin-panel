@@ -91,6 +91,62 @@ function seedAudit(customers: MockCustomer[]): MockAudit[] {
   return entries
 }
 
+export interface MockRole {
+  id: number
+  slug: string
+  name: string
+  permissions: string[]
+}
+
+export interface MockUser {
+  id: number
+  name: string
+  email: string
+  role_id: number
+  created_at: string
+}
+
+const roles: MockRole[] = [
+  { id: 1, slug: 'owner', name: 'Owner', permissions: ['*'] },
+  {
+    id: 2,
+    slug: 'admin',
+    name: 'Admin',
+    permissions: [
+      'customers.view',
+      'customers.create',
+      'customers.update',
+      'customers.delete',
+      'users.view',
+      'users.manage',
+      'audit.view',
+      'imports.manage',
+      'webhooks.manage',
+    ],
+  },
+  {
+    id: 3,
+    slug: 'member',
+    name: 'Member',
+    permissions: ['customers.view', 'customers.create', 'customers.update'],
+  },
+]
+
+const team: MockUser[] = [
+  ['Selin Demir', 'owner@demo.test', 1],
+  ['Kerem Aydın', 'kerem@demo.test', 2],
+  ['Ece Arslan', 'ece@demo.test', 3],
+  ['Mert Kaya', 'mert@demo.test', 3],
+  ['Zeynep Öztürk', 'zeynep@demo.test', 3],
+  ['Can Yılmaz', 'can@demo.test', 2],
+].map(([name, email, role], i) => ({
+  id: i + 1,
+  name: name as string,
+  email: email as string,
+  role_id: role as number,
+  created_at: new Date(Date.UTC(2026, 0, 5 + i * 9)).toISOString(),
+}))
+
 export const db = {
   user: {
     id: 1,
@@ -120,7 +176,8 @@ export const db = {
     bulk_import: { enabled: true, limit: null },
     webhooks: { enabled: true, limit: 3 },
   } as Record<string, { enabled: boolean; limit: number | null }>,
-  userCount: 6,
+  roles,
+  users: team,
 }
 
 db.audit = seedAudit(db.customers)
