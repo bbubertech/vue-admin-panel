@@ -5,8 +5,11 @@ import { AnimatePresence, motion } from 'motion-v'
 import AppIcon from '@/components/AppIcon.vue'
 import { useAuth } from '@/lib/auth'
 import { navItems } from '@/lib/nav'
+import { useToast } from '@/lib/useToast'
+import ToastMessage from '@/components/ToastMessage.vue'
 
 const auth = useAuth()
+const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 
@@ -183,5 +186,6 @@ async function signOut() {
         <RouterView />
       </main>
     </div>
+    <ToastMessage :message="toast.message.value" />
   </div>
 </template>

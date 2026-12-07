@@ -1,5 +1,5 @@
 import { http, HttpResponse, type HttpHandler } from 'msw'
-import { db } from './db'
+import { audit, db, nextId } from './db'
 
 const API = '*/api/v1'
 const TOKEN = 'mock-token'
@@ -145,4 +145,209 @@ export const listHandlers: HttpHandler[] = [
   }),
 ]
 
-export const handlers: HttpHandler[] = [...authHandlers, ...overviewHandlers, ...listHandlers]
+function invalid(errors: Record<string, string[]>) {
+  return HttpResponse.json({ message: Object.values(errors)[0]?.[0], errors }, { status: 422 })
+}
+
+type CustomerInput = Partial<Record<'name' | 'email' | 'phone' | 'company' | 'notes', string>>
+
+function validateCustomer(body: CustomerInput, creating: boolean, id?: number) {
+  const errors: Record<string, string[]> = {}
+  if ((creating || 'name' in body) && !body.name?.trim())
+    errors.name = ['The name field is required.']
+  if (body.email && !/^\S+@\S+\.\S+$/.test(body.email))
+    errors.email = ['The email field must be a valid email address.']
+  if (body.email && db.customers.some((c) => c.email === body.email && c.id !== id))
+    errors.email = ['The email has already been taken.']
+  return errors
+}
+
+function clean(body: CustomerInput) {
+  return Object.fromEntries(
+    Object.entries(body).map(([k, v]) => [k, typeof v === 'string' && v.trim() === '' ? null : v]),
+  )
+}
+
+export const mutationHandlers: HttpHandler[] = [
+  http.post(`${API}/customers`, async ({ request }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const body = (await request.json()) as CustomerInput
+    const errors = validateCustomer(body, true)
+    if (Object.keys(errors).length) return invalid(errors)
+    const limit = db.limits.customers?.limit
+    if (limit !== null && limit !== undefined && db.customers.length >= limit) {
+      return HttpResponse.json(
+        {
+          message: `Your plan allows up to ${limit} customers. Upgrade to add more.`,
+          code: 'plan_limit_reached',
+        },
+        { status: 403 },
+      )
+    }
+    const now = new Date().toISOString()
+    const customer = {
+      id: nextId(db.customers),
+      name: body.name!.trim(),
+      email: null,
+      phone: null,
+      company: null,
+      notes: null,
+      ...clean(body),
+      created_at: now,
+      updated_at: now,
+    } as (typeof db.customers)[number]
+    db.customers.push(customer)
+    audit({
+      event: 'created',
+      subject: { type: 'customer', id: customer.id },
+      old_values: null,
+      new_values: { name: customer.name },
+    })
+    return HttpResponse.json({ data: customer }, { status: 201 })
+  }),
+
+  http.patch(`${API}/customers/:id`, async ({ request, params }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const customer = db.customers.find((c) => c.id === Number(params.id))
+    if (!customer) return HttpResponse.json({ message: 'Not found.' }, { status: 404 })
+    const body = (await request.json()) as CustomerInput
+    const errors = validateCustomer(body, false, customer.id)
+    if (Object.keys(errors).length) return invalid(errors)
+    const changes = clean(body)
+    const old = Object.fromEntries(
+      Object.keys(changes).map((k) => [k, customer[k as keyof typeof customer]]),
+    )
+    Object.assign(customer, changes, { updated_at: new Date().toISOString() })
+    audit({
+      event: 'updated',
+      subject: { type: 'customer', id: customer.id },
+      old_values: old,
+      new_values: changes,
+    })
+    return HttpResponse.json({ data: customer })
+  }),
+
+  http.delete(`${API}/customers/:id`, ({ request, params }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const index = db.customers.findIndex((c) => c.id === Number(params.id))
+    if (index === -1) return HttpResponse.json({ message: 'Not found.' }, { status: 404 })
+    const [removed] = db.customers.splice(index, 1)
+    audit({
+      event: 'deleted',
+      subject: { type: 'customer', id: removed!.id },
+      old_values: { name: removed!.name },
+      new_values: null,
+    })
+    return new HttpResponse(null, { status: 204 })
+  }),
+
+  http.post(`${API}/users`, async ({ request }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const body = (await request.json()) as Record<string, string | number | undefined>
+    const errors: Record<string, string[]> = {}
+    if (!String(body.name ?? '').trim()) errors.name = ['The name field is required.']
+    if (!/^\S+@\S+\.\S+$/.test(String(body.email ?? '')))
+      errors.email = ['The email field must be a valid email address.']
+    else if (db.users.some((u) => u.email === body.email))
+      errors.email = ['The email has already been taken.']
+    if (String(body.password ?? '').length < 8)
+      errors.password = ['The password field must be at least 8 characters.']
+    if (Object.keys(errors).length) return invalid(errors)
+    const user = {
+      id: nextId(db.users),
+      name: String(body.name),
+      email: String(body.email),
+      role_id: Number(body.role_id),
+      created_at: new Date().toISOString(),
+    }
+    db.users.push(user)
+    audit({
+      event: 'created',
+      subject: { type: 'user', id: user.id },
+      old_values: null,
+      new_values: { name: user.name },
+    })
+    return HttpResponse.json(
+      { data: { ...user, role: db.roles.find((r) => r.id === user.role_id) } },
+      { status: 201 },
+    )
+  }),
+
+  http.patch(`${API}/users/:id`, async ({ request, params }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const user = db.users.find((u) => u.id === Number(params.id))
+    if (!user) return HttpResponse.json({ message: 'Not found.' }, { status: 404 })
+    const body = (await request.json()) as { role_id?: number | string; name?: string }
+    const roleId = body.role_id === undefined ? user.role_id : Number(body.role_id)
+    const owners = db.users.filter((u) => u.role_id === 1 && u.id !== user.id).length
+    if (user.role_id === 1 && roleId !== 1 && owners === 0) {
+      return invalid({ role_id: ['The company needs at least one owner.'] })
+    }
+    audit({
+      event: 'updated',
+      subject: { type: 'user', id: user.id },
+      old_values: { role_id: user.role_id },
+      new_values: { role_id: roleId },
+    })
+    Object.assign(user, { role_id: roleId, name: body.name ?? user.name })
+    return HttpResponse.json({
+      data: { ...user, role: db.roles.find((r) => r.id === user.role_id) },
+    })
+  }),
+
+  http.put(`${API}/billing/plan`, async ({ request }) => {
+    const denied = guard(request)
+    if (denied) return denied
+    const { plan } = (await request.json()) as { plan: string }
+    const next = PLANS[plan]
+    if (!next) return invalid({ plan: ['The selected plan is invalid.'] })
+    db.plan = next.plan
+    db.limits = next.limits
+    return HttpResponse.json({ data: { plan: db.plan, features: {} } })
+  }),
+]
+
+const PLANS: Record<string, { plan: typeof db.plan; limits: typeof db.limits }> = {
+  starter: {
+    plan: { slug: 'starter', name: 'Starter', price_cents: 0, currency: 'USD' },
+    limits: {
+      customers: { enabled: true, limit: 100 },
+      users: { enabled: true, limit: 3 },
+      audit_log: { enabled: false, limit: null },
+      bulk_import: { enabled: false, limit: null },
+      webhooks: { enabled: false, limit: null },
+    },
+  },
+  growth: {
+    plan: { slug: 'growth', name: 'Growth', price_cents: 4900, currency: 'USD' },
+    limits: {
+      customers: { enabled: true, limit: 5000 },
+      users: { enabled: true, limit: 15 },
+      audit_log: { enabled: true, limit: null },
+      bulk_import: { enabled: true, limit: null },
+      webhooks: { enabled: true, limit: 3 },
+    },
+  },
+  enterprise: {
+    plan: { slug: 'enterprise', name: 'Enterprise', price_cents: 19900, currency: 'USD' },
+    limits: {
+      customers: { enabled: true, limit: null },
+      users: { enabled: true, limit: null },
+      audit_log: { enabled: true, limit: null },
+      bulk_import: { enabled: true, limit: null },
+      webhooks: { enabled: true, limit: null },
+    },
+  },
+}
+
+export const handlers: HttpHandler[] = [
+  ...authHandlers,
+  ...overviewHandlers,
+  ...listHandlers,
+  ...mutationHandlers,
+]

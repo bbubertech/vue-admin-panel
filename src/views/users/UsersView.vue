@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import AppButton from '@/components/AppButton.vue'
 import DataTable, { type Column } from '@/components/table/DataTable.vue'
 import FilterBar from '@/components/table/FilterBar.vue'
 import TablePagination from '@/components/table/TablePagination.vue'
 import { api, type Page } from '@/lib/api'
-import type { Role, User } from '@/lib/auth'
+import { useAuth, type Role, type User } from '@/lib/auth'
 import { shortDate } from '@/lib/format'
 import { debounced, useListQuery } from '@/lib/useListQuery'
 import { useRequest } from '@/lib/useRequest'
+import { useToast } from '@/lib/useToast'
+import MemberPanel from './MemberPanel.vue'
 
 type Member = User & { created_at: string }
 
@@ -31,6 +34,23 @@ const roleOptions = computed(() => [
   ...(roles.data.value ?? []).map((r) => ({ value: String(r.id), label: r.name })),
 ])
 
+const auth = useAuth()
+const toast = useToast()
+const panelOpen = ref(false)
+const editing = ref<Member | null>(null)
+
+function openPanel(member: Member | null) {
+  if (!auth.can('users.manage')) return
+  editing.value = member
+  panelOpen.value = true
+}
+
+function onSaved(message: string) {
+  panelOpen.value = false
+  toast.show(message)
+  void list.reload()
+}
+
 const columns: Column<Member>[] = [
   { key: 'name', label: 'Name', class: 'font-medium' },
   { key: 'email', label: 'Email' },
@@ -41,9 +61,14 @@ const columns: Column<Member>[] = [
 
 <template>
   <div>
-    <div class="mb-6">
-      <h1 class="text-2xl font-semibold">Team</h1>
-      <p class="mt-1 text-muted">People who can sign in to your company account.</p>
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-semibold">Team</h1>
+        <p class="mt-1 text-muted">People who can sign in to your company account.</p>
+      </div>
+      <AppButton v-if="auth.can('users.manage')" variant="primary" @click="openPanel(null)">
+        Add member
+      </AppButton>
     </div>
 
     <FilterBar
@@ -60,6 +85,8 @@ const columns: Column<Member>[] = [
       :loading="list.loading.value"
       :error="list.error.value?.message"
       empty="Nobody matches these filters."
+      :class="{ '[&_tbody_tr]:cursor-pointer': auth.can('users.manage') }"
+      @select="openPanel"
     >
       <template #cell-role="{ row }">
         <span
@@ -71,5 +98,12 @@ const columns: Column<Member>[] = [
       </template>
     </DataTable>
     <TablePagination v-model="page" :meta="list.data.value?.meta ?? null" />
+    <MemberPanel
+      :open="panelOpen"
+      :member="editing"
+      :roles="roles.data.value ?? []"
+      @close="panelOpen = false"
+      @saved="onSaved"
+    />
   </div>
 </template>

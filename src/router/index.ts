@@ -43,6 +43,7 @@ export const router = createRouter({
           name: 'audit-log',
           component: () => import('@/views/audit/AuditLogView.vue'),
         },
+        { path: 'plan', name: 'plan', component: () => import('@/views/plan/PlanView.vue') },
       ],
     },
     {
