@@ -3,7 +3,7 @@
 Opsdesk, an admin panel for [laravel-saas-api](https://github.com/bbubertech/laravel-saas-api):
 customers, users and roles, the audit log, bulk imports and plan usage for one company.
 
-Work in progress. The roadmap below tracks what is done.
+![Overview with plan usage and recent activity](docs/screenshots/overview.png)
 
 ## Stack
 
@@ -18,6 +18,30 @@ one typeface (IBM Plex Sans), a cool neutral background, pine green for actions 
 only for focus and markers. The one drawn element is the usage ruler that shows plan
 limits. Reasons and tokens are in [docs/design.md](docs/design.md); `/styleguide` shows
 them in the browser.
+
+## Screens
+
+| | |
+|---|---|
+| ![Editing a customer in the side panel](docs/screenshots/customer-edit.png) | ![CSV import with per-line errors](docs/screenshots/import.png) |
+| ![Sign in](docs/screenshots/sign-in.png) | ![Customers on a phone](docs/screenshots/mobile-customers.png) |
+
+## What is in it
+
+- Sign in and company sign-up, with silent token refresh
+- Overview with plan usage and the latest audit log entries
+- Customers: search, sort, paging, add, edit and delete in a side panel
+- Team: invite members, change roles; navigation follows each role's permissions
+- Audit log with filters and a before/after view of every change
+- CSV import with live progress and per-line errors, and CSV export
+- Plan page with limits, included features and plan switching
+
+## Accessibility
+
+Keyboard focus is always visible (amber ring), dialogs trap focus and close on Escape,
+tables have captions, progress and usage use `role="progressbar"` / `role="meter"`,
+saves are announced through a live region, and `prefers-reduced-motion` turns every
+transition off.
 
 ## Running locally
 
@@ -55,4 +79,4 @@ responses into an `ApiError` with per-field messages for forms.
 - [x] App shell and dashboard
 - [x] Data tables with filters
 - [x] Forms, users and plan page
-- [ ] Bulk import and export
+- [x] Bulk import and export

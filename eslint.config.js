@@ -19,6 +19,10 @@ export default tseslint.config(
       'vue/html-self-closing': 'off',
       // TypeScript already checks undefined names, including browser globals.
       'no-undef': 'off',
+      // Prettier owns formatting; these stylistic rules would fight it.
+      'vue/html-closing-bracket-newline': 'off',
+      'vue/html-indent': 'off',
+      'vue/max-len': 'off',
       '@typescript-eslint/no-unused-vars': [
         'error',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
