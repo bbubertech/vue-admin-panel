@@ -48,7 +48,7 @@ function changedFields(entry: AuditEntry): string {
 
 <template>
   <div>
-    <h1 class="text-2xl font-semibold">Overview</h1>
+    <h1 class="text-2xl font-semibold tracking-tight">Overview</h1>
     <p class="mt-1 text-muted">How much of your plan is in use and what changed lately.</p>
 
     <section class="mt-8 rounded-md border border-rule bg-surface" aria-labelledby="plan-heading">

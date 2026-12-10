@@ -59,7 +59,7 @@ const columns: Column<Customer>[] = [
   <div>
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold">Customers</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">Customers</h1>
         <p class="mt-1 text-muted">Everyone your company works with.</p>
       </div>
       <AppButton v-if="auth.can('customers.create')" variant="primary" @click="openPanel(null)">

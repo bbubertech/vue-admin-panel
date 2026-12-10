@@ -1,8 +1,12 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/ibm-plex-sans';
+@import '@fontsource/ibm-plex-sans-condensed/500.css';
+@import '@fontsource/ibm-plex-sans-condensed/600.css';
 
 @theme {
   --font-sans: 'IBM Plex Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Condensed Plex for headings and figures: it reads like the column heads of a ledger. */
+  --font-display: 'IBM Plex Sans Condensed', 'IBM Plex Sans Variable', ui-sans-serif, sans-serif;
 
   --color-paper: #f4f6f7;
   --color-surface: #ffffff;
@@ -21,7 +25,8 @@
   --text-base: 0.875rem;
   --text-lg: 1rem;
   --text-xl: 1.25rem;
-  --text-2xl: 1.75rem;
+  --text-2xl: 2.125rem;
+  --text-3xl: 2.75rem;
 
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -48,6 +53,16 @@
 
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    letter-spacing: -0.012em;
+    line-height: 1.1;
+  }
+
+  h2 {
+    letter-spacing: -0.005em;
   }
 }
 

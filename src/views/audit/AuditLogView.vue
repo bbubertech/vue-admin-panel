@@ -46,7 +46,7 @@ function show(value: unknown): string {
 <template>
   <div>
     <div class="mb-6">
-      <h1 class="text-2xl font-semibold">Audit log</h1>
+      <h1 class="text-2xl font-semibold tracking-tight">Audit log</h1>
       <p class="mt-1 text-muted">Who changed what, and when. Entries cannot be edited.</p>
     </div>
 

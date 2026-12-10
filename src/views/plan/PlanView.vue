@@ -38,7 +38,7 @@ async function choose(slug: string) {
 
 <template>
   <div>
-    <h1 class="text-2xl font-semibold">Plan</h1>
+    <h1 class="text-2xl font-semibold tracking-tight">Plan</h1>
     <p class="mt-1 text-muted">What your plan includes and how much of it you use.</p>
 
     <section

@@ -16,7 +16,7 @@ const colors = [
 
 <template>
   <main class="mx-auto max-w-4xl px-6 py-12">
-    <h1 class="text-2xl font-semibold">Style guide</h1>
+    <h1 class="text-2xl font-semibold tracking-tight">Style guide</h1>
     <p class="mt-2 max-w-prose text-muted">
       Tokens and building blocks of the panel. See docs/design.md for the reasoning behind them.
     </p>

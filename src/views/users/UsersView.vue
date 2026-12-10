@@ -63,7 +63,7 @@ const columns: Column<Member>[] = [
   <div>
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-semibold">Team</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">Team</h1>
         <p class="mt-1 text-muted">People who can sign in to your company account.</p>
       </div>
       <AppButton v-if="auth.can('users.manage')" variant="primary" @click="openPanel(null)">

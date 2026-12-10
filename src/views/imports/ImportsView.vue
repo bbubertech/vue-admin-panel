@@ -109,7 +109,7 @@ async function startExport() {
 
 <template>
   <div>
-    <h1 class="text-2xl font-semibold">Import and export</h1>
+    <h1 class="text-2xl font-semibold tracking-tight">Import and export</h1>
     <p class="mt-1 max-w-prose text-muted">
       Add many customers at once from a spreadsheet. Rows with an email that already exists update
       that customer instead of adding a copy.
