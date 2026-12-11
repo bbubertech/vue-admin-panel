@@ -3,6 +3,9 @@
 Opsdesk, an admin panel for [laravel-saas-api](https://github.com/bbubertech/laravel-saas-api):
 customers, users and roles, the audit log, bulk imports and plan usage for one company.
 
+**[Open the live demo](https://bbubertech.github.io/vue-admin-panel/)** and choose _Use demo
+account_. It runs in the browser against a mock of the API, with made-up data.
+
 ![Overview with plan usage and recent activity](docs/screenshots/overview.png)
 
 ## Stack
@@ -14,17 +17,18 @@ customers, users and roles, the audit log, bulk imports and plan usage for one c
 ## Design
 
 The panel is a work tool for operations staff, so it aims to read like a tidy ledger:
-one typeface (IBM Plex Sans), a cool neutral background, pine green for actions and amber
+IBM Plex Sans for text and its condensed cut for headings and figures, a cool neutral
+background, pine green for actions and amber
 only for focus and markers. The one drawn element is the usage ruler that shows plan
 limits. Reasons and tokens are in [docs/design.md](docs/design.md); `/styleguide` shows
 them in the browser.
 
 ## Screens
 
-| | |
-|---|---|
+|                                                                             |                                                                 |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------- |
 | ![Editing a customer in the side panel](docs/screenshots/customer-edit.png) | ![CSV import with per-line errors](docs/screenshots/import.png) |
-| ![Sign in](docs/screenshots/sign-in.png) | ![Customers on a phone](docs/screenshots/mobile-customers.png) |
+| ![Sign in](docs/screenshots/sign-in.png)                                    | ![Customers on a phone](docs/screenshots/mobile-customers.png)  |
 
 ## What is in it
 
@@ -64,13 +68,13 @@ responses into an `ApiError` with per-field messages for forms.
 
 ## Scripts
 
-| Command | What it does |
-|---|---|
-| `npm run dev` | Vite dev server |
-| `npm run build` | Type check and production build |
-| `npm test` | Unit and component tests |
-| `npm run lint` | ESLint |
-| `npm run format` | Prettier |
+| Command          | What it does                    |
+| ---------------- | ------------------------------- |
+| `npm run dev`    | Vite dev server                 |
+| `npm run build`  | Type check and production build |
+| `npm test`       | Unit and component tests        |
+| `npm run lint`   | ESLint                          |
+| `npm run format` | Prettier                        |
 
 ## Roadmap
 

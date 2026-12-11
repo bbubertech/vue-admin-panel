@@ -5,6 +5,7 @@ import AppButton from '@/components/AppButton.vue'
 import TextField from '@/components/TextField.vue'
 import { ApiError } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
+import { demoAccount, isDemo } from '@/lib/demo'
 import AuthLayout from './AuthLayout.vue'
 
 const auth = useAuth()
@@ -15,6 +16,12 @@ const email = ref('')
 const password = ref('')
 const error = ref<ApiError | null>(null)
 const busy = ref(false)
+
+function useDemoAccount() {
+  email.value = demoAccount.email
+  password.value = demoAccount.password
+  void submit()
+}
 
 async function submit() {
   busy.value = true
@@ -34,6 +41,22 @@ async function submit() {
 
 <template>
   <AuthLayout title="Sign in" lead="Use the email and password of your company account.">
+    <div
+      v-if="isDemo"
+      class="mb-6 flex items-center justify-between gap-4 rounded-md border border-amber/50 bg-amber/10 px-4 py-3 text-sm"
+    >
+      <p>
+        This is a demo with made-up data. Sign in as
+        <span class="font-medium">{{ demoAccount.email }}</span>.
+      </p>
+      <AppButton
+        variant="secondary"
+        class="shrink-0 whitespace-nowrap"
+        :disabled="busy"
+        @click="useDemoAccount"
+        >Use demo account</AppButton
+      >
+    </div>
     <form class="space-y-5" novalidate @submit.prevent="submit">
       <p
         v-if="error && !error.field('email')"
