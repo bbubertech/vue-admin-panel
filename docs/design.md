@@ -10,7 +10,7 @@ on Monday morning. It should feel like a well-kept ledger, not a marketing site.
 |----------|-----------|-----|
 | paper    | `#F4F6F7` | app background, cool and neutral |
 | surface  | `#FFFFFF` | tables, forms, panels |
-| ink      | `#16202A` | text and the sidebar |
+| ink      | `#16202A` | text, section rules, the avatar |
 | muted    | `#5A6875` | secondary text, column headers |
 | rule     | `#D9E0E5` | hairlines between rows and around panels |
 | pine     | `#1E5A47` | primary actions, current page |
@@ -19,36 +19,46 @@ on Monday morning. It should feel like a well-kept ledger, not a marketing site.
 
 ## Type
 
-IBM Plex Sans (variable), one family. Body 14px / 1.5 for dense tables, headings
-semibold at 20px and 28px. Numbers use tabular figures so columns line up. Sentence
-case everywhere; no all-caps labels.
+IBM Plex Sans (variable) for text, 14px / 1.5 for dense tables. Headings and large
+figures use IBM Plex Sans Condensed, which reads like the column heads of a ledger and
+fits a long company name into the rail. Numbers use tabular figures so columns line up.
+Sentence case everywhere; no all-caps labels.
 
 ## Layout
 
 ```
-+--------+-----------------------------------------------+
-| rail   | Acme Logistics            search      Jane  v |
-| 232px  +-----------------------------------------------+
-|        | Customers                         [Import] [+] |
-| Home   | [search........] [company v] [sort v]          |
-| Cust.  | ---------------------------------------------- |
-| Users  | Name            Email           Company   ...  |
-| Audit  | ---------------------------------------------- |
-| Import | rows, 40px high, hairline separators           |
-| Plan   |                                                |
-|        | 1-25 of 312                       < 1 2 3 >    |
-+--------+-----------------------------------------------+
++--------------+---------------------------------------------+
+| Opsdesk      |  Overview                                   |
+| Demo Company |  64 customers and 6 people on the           |
+| Growth plan  |  team, well within the Growth plan.         |
+|              |                                             |
+|  Overview    |  Growth plan ----------------- $49 a month  |
+|  Customers 64|  Customers          64 of 5,000             |
+|  Team       6|  |----|----|----|----|  (labelled ruler)    |
+|  Audit log   |                                             |
+|  Import      |  Logbook ------------------- Full audit log |
+|  Plan        |  Today      14:05  SD Selin changed ...     |
+|              |             12:28  SD Selin added ...       |
+|  customers ▕ |  Yesterday  ...                             |
+|  team     ▕  |                                             |
+|  SD Selin  ⇥ |                                             |
++--------------+---------------------------------------------+
 ```
 
-Content is left aligned on a single column with a max width of 1200px. The rail
-collapses to icons below 1024px and turns into a drawer on phones.
+The rail sits on the same paper as the page, separated by one hairline, so the panel
+reads as one sheet rather than a dark frame around a white box. It carries the company,
+counts next to the pages, two pocket rulers for the plan, and the signed-in person.
+Content is left aligned in one column, at most 1160px wide. The rail becomes a drawer
+on phones.
 
 ## The one memorable thing
 
 Plan limits are drawn as measuring rulers: a hairline scale with ticks at each
 quarter, the limit written at the right end, and an amber marker where usage sits.
-It is the only place with a drawn graphic and the only motion on page load (the marker
-slides to its value once). Everything else stays quiet.
+The same instrument appears at three sizes: large with labelled ticks on the overview,
+in the rail as a pocket version, and across the top of the sign-in page. The current
+page in the rail carries the same amber marker. The large ruler's marker slides to its
+value once on load; that is the only motion that is not a response to the user.
 
 ## Motion
 
